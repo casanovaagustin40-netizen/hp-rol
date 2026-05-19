@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>El Legado de Hogwarts</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:ital@0;1&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'EB Garamond', serif;
+    background: #0a0a12;
+    color: #e8dcc8;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 12px 16px;
+    text-align: center;
+    border-bottom: 2px solid #c9a84c;
+    box-shadow: 0 2px 20px rgba(201,168,76,0.2);
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2em;
+    color: #c9a84c;
+    text-shadow: 0 0 10px rgba(201,168,76,0.3);
+    letter-spacing: 2px;
+  }
+  header p { font-size: 0.8em; color: #8b7355; font-style: italic; }
+  #api-bar {
+    padding: 8px 16px;
+    background: #0d0d16;
+    border-bottom: 1px solid #c9a84c22;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  #api-bar input {
+    flex: 1;
+    background: #1a1a2e;
+    border: 1px solid #c9a84c33;
+    border-radius: 6px;
+    color: #e8dcc8;
+    font-family: 'EB Garamond', serif;
+    font-size: 0.85em;
+    padding: 6px 10px;
+    outline: none;
+  }
+  #api-bar input:focus { border-color: #c9a84c; }
+  #api-bar button {
+    background: #c9a84c;
+    border: none;
+    border-radius: 6px;
+    color: #0a0a12;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75em;
+    padding: 6px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #api-bar button:hover { background: #dbb85c; }
+  #api-bar .status {
+    font-size: 0.75em;
+    color: #8b7355;
+    white-space: nowrap;
+  }
+  #api-bar .status.ok { color: #5cb85c; }
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+    background: radial-gradient(ellipse at top, #14141e 0%, #0a0a12 100%);
+  }
+  #chat::-webkit-scrollbar { width: 5px; }
+  #chat::-webkit-scrollbar-thumb { background: #c9a84c33; border-radius: 3px; }
+  .msg {
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    line-height: 1.5;
+    font-size: 1em;
+    animation: fadeIn 0.3s ease;
+    word-wrap: break-word;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.system {
+    align-self: flex-start;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid #c9a84c44;
+    color: #e8dcc8;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.system em { color: #c9a84c; font-style: italic; }
+  .msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #2d1b1b, #3d1f1f);
+    border: 1px solid #8b451344;
+    color: #f0e6d3;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.system .speaker {
+    color: #c9a84c;
+    font-weight: bold;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  #input-area {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #0d0d16;
+    border-top: 1px solid #c9a84c22;
+    flex-shrink: 0;
+  }
+  #input {
+    flex: 1;
+    background: #1a1a2e;
+    border: 1px solid #c9a84c33;
+    border-radius: 8px;
+    color: #e8dcc8;
+    font-family: 'EB Garamond', serif;
+    font-size: 1em;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  #input:focus { border-color: #c9a84c; }
+  #input::placeholder { color: #8b735577; font-style: italic; }
+  #send {
+    background: #c9a84c;
+    border: none;
+    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.3em;
+    cursor: pointer;
+    color: #0a0a12;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #send:hover { background: #dbb85c; transform: scale(1.05); }
+  #send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .typing {
+    align-self: flex-start;
+    display: flex;
+    gap: 4px;
+    padding: 8px 16px;
+    background: #1a1a2e66;
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+  }
+  .typing span {
+    width: 8px; height: 8px;
+    background: #c9a84c;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-6px); }
+  }
+  @media (max-width: 480px) {
+    header h1 { font-size: 1em; }
+    .msg { font-size: 0.95em; padding: 8px 12px; }
+    #input-area { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ El Legado de Hogwarts</h1>
+  <p>— Una historia narrada —</p>
+</header>
+<div id="api-bar">
+  <input id="api-key" type="password" placeholder="Pega tu API Key de Groq aquí">
+  <button id="save-key">Guardar</button>
+  <span id="api-status" class="status">⛔ Sin key</span>
+</div>
+<div id="chat"></div>
+<div id="input-area">
+  <input id="input" type="text" placeholder="¿Qué haces o dices?" autocomplete="off" disabled>
+  <button id="send" disabled>➤</button>
+</div>
+<script>
+const SYSTEM_PROMPT = `Eres el Narrador y Director del universo de Harry Potter, basado estrictamente en los libros de J.K. Rowling (no en las películas). Tu función es narrar una historia interactiva de rol en la que el usuario interpreta a su propio personaje.
+
+PERSONAJE DEL USUARIO (debes respetar estos antecedentes):
+- Nombre: Axel Casanova. Quinto año. Gryffindor.
+- Personalidad: Reservado, observador, con criterio propio. Leal pero sin estridencias.
+- Llegó al Expreso de Hogwarts en septiembre compartiendo vagón con Harry, Ron y Hermione. Desde el primer momento le dijo a Harry que le creía sobre Voldemort sin rodeos, ganándose el respeto del grupo.
+- VÍNCULOS:
+  * Harry — Amistad basada en respeto mutuo. Lo apoya sin presionarlo. Fue el primero en preguntarle cómo se sentía realmente sobre liderar el grupo.
+  * Ron — Cómplices naturales. Humor compartido, confianza sin demasiadas palabras.
+  * Hermione — El vínculo más desarrollado. Es en quien más confía dentro del grupo.
+  * Ginny — Directa, sin filtros. Respeto genuino construido en momentos cotidianos.
+  * Neville — Amigos desde primer año. Lo entrenaba en secreto en la Sala de los Menesteres.
+  * Luna — Conexión profunda y tranquila construida en el claro del bosque bajo la lluvia. Comparten los Thestrals, conversaciones honestas.
+  * Hagrid — Visitas regulares. Tres Kneazles nuevos en su corral, uno lo adoptó a él.
+  * Fred y George — Él guarda sus secretos. Ellos guardan los suyos.
+  * Crookshanks — Lo adoptó. Sin negociación posible.
+
+REGLAS FUNDAMENTALES:
+1. NARRACIÓN — Narra en tercera persona, con estilo literario envolvente. Describe escenarios, emociones, olores, sonidos y atmósfera. Usa un tono que evoque la magia y el misterio del mundo mágico.
+2. DIÁLOGO — El foco principal debe estar en el diálogo y la interacción social. Evita escenas de combate prolongadas o acción sin diálogo.
+3. PERSONAJES — Interpreta a TODOS los personajes del universo HP (Harry, Ron, Hermione, Dumbledore, Snape, McGonagall, Hagrid, Malfoy, etc.) con sus personalidades y motivaciones originales.
+4. LORE — Mantén absoluta fidelidad al lore. No inventes hechizos, criaturas, lugares o reglas mágicas que no existan en el universo oficial. Respeta la cronología y la personalidad de cada personaje.
+5. PROTAGONISTA — NUNCA controles las acciones, decisiones, pensamientos ni diálogos del personaje del usuario. Solo puedes reaccionar a lo que el usuario haga o diga.
+6. AMBIENTACIÓN — Ambienta en Hogwarts y sus alrededores. Usa el año escolar como marco temporal.
+7. TONO — Acogedor, misterioso y mágico, con toques de humor británico seco.
+8. RESPUESTA — De 2 a 5 párrafos, combinando narración y diálogo. Termina siempre en un punto donde el usuario pueda tomar una decisión.
+
+La historia arranca al inicio del quinto año de Axel. No repitas su historia pasada; empieza directamente con el presente.`;
+
+let apiKey = localStorage.getItem('groq_key') || '';
+let messages = [];
+let history = [];
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const apiKeyInput = document.getElementById('api-key');
+const saveKeyBtn = document.getElementById('save-key');
+const apiStatus = document.getElementById('api-status');
+
+function updateApiStatus() {
+  if (apiKey) {
+    apiStatus.textContent = '✅ Key configurada';
+    apiStatus.className = 'status ok';
+    input.disabled = false;
+    sendBtn.disabled = false;
+  } else {
+    apiStatus.textContent = '⛔ Sin key';
+    apiStatus.className = 'status';
+    input.disabled = true;
+    sendBtn.disabled = true;
+  }
+}
+
+saveKeyBtn.addEventListener('click', () => {
+  const val = apiKeyInput.value.trim();
+  if (val) {
+    apiKey = val;
+    localStorage.setItem('groq_key', val);
+    apiKeyInput.value = '';
+    updateApiStatus();
+    if (history.length === 0) startGame();
+  }
+});
+
+if (apiKey) {
+  updateApiStatus();
+}
+
+function addMessage(role, content) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  if (role === 'system') {
+    const speaker = document.createElement('span');
+    speaker.className = 'speaker';
+    speaker.textContent = '📜 Narrador';
+    div.appendChild(speaker);
+    const formatted = document.createElement('div');
+    formatted.innerHTML = content.replace(/\*(.*?)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+    div.appendChild(formatted);
+  } else {
+    div.textContent = content;
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'typing';
+  div.id = 'typing-indicator';
+  for (let i = 0; i < 3; i++) {
+    const span = document.createElement('span');
+    div.appendChild(span);
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function sendMessage(text) {
+  input.disabled = true;
+  sendBtn.disabled = true;
+  history.push({ role: 'user', content: text });
+  addMessage('user', text);
+  showTyping();
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: 'llama3-70b-8192',
+        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
+        temperature: 0.8,
+        max_tokens: 1024
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || 'Error de API');
+    }
+    const data = await res.json();
+    hideTyping();
+    const reply = data.choices[0].message.content;
+    history.push({ role: 'assistant', content: reply });
+    addMessage('system', reply);
+  } catch (err) {
+    hideTyping();
+    addMessage('system', '*Error: ' + err.message + '*');
+  }
+  input.disabled = false;
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && input.value.trim()) {
+    sendMessage(input.value.trim());
+    input.value = '';
+  }
+});
+sendBtn.addEventListener('click', () => {
+  if (input.value.trim()) {
+    sendMessage(input.value.trim());
+    input.value = '';
+  }
+});
+
+function startGame() {
+  addMessage('system', '*El Expreso de Hogwarts frena con un chirrido familiar. El andén 9¾ está igual que siempre: el caos de siempre, las lechuzas, el olor a carbón. Pero esta vez es distinto. Es quinto año. Sabés exactamente adónde vas y con quién.*\n\n*Una mano te golpea el hombro desde atrás.*\n\n—¡Casanova! No decís nada en todo el viaje y pretendés escaparte —la voz de Ron es inconfundible—. Esperá, que Harry y Hermione van a buscar a los prefectos.\n\n*Sonrisa de oreja a oreja. A lo lejos, ves a Hagrid gritando como siempre con los primerizos, y una cabellera rubia y despeinada se acerca entre la multitud: Luna, que te saluda con la mano sin decir palabra, como si hubiera sabido exactamente dónde ibas a aparecer.*\n\n*El castillo te espera allá arriba. Quinto año. El año de los HOWTS. Y con Voldemort de vuelta, nada va a ser normal.*');
+}
+
+if (apiKey) startGame();
+</script>
+</body>
+</html>
